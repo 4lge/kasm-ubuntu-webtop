@@ -46,7 +46,7 @@ def get_updates():
     # 2. RStudio (Posit Download-Seite)
     try:
         html = fetch("https://docs.posit.co/ide/user/download.html")
-        m = re.search(rJ"Download1.rstudio.org/(electron/jammy/amd64/rstudio-[\d].-]+-amd64\.deb)", html, re.IGNORECASE)
+        m = re.search(r"download1\.rstudio\.org/(electron/jammy/amd64/rstudio-[\d.-]+-amd64\.deb)", html, re.IGNORECASE)
         if m:
             updates["RSTUDIO_PATH"] = m.group(1)
     except Exception as e:

@@ -14,6 +14,7 @@ ARG RSTUDIO_PATH="electron/jammy/amd64/rstudio-2026.12.1-304-amd64.deb"
 ARG QUARTO_HOST="github.com"
 ARG QUARTO_PATH="quarto-dev/quarto-cli/releases/download/v1.11.10/quarto-1.11.10-linux-amd64.deb"
 
+ARG VIVALDI_SUB="downloads"
 ARG VIVALDI_HOST="vivaldi.com"
 ARG VIVALDI_PATH="stable/vivaldi-stable_8.3.4191.64-1_amd64.deb"
 
@@ -83,7 +84,7 @@ RUN FILE=${QUARTO_PATH##*/} && \
 
 # Vivaldi
 RUN FILE=${VIVALDI_PATH##*/} && \
-  wget "https://${VIVALDI_HOST}/${VIVALDI_PATH}" -O "$FILE" && \
+  wget "https://${VIVALDI_SUB}.${VIVALDI_HOST}/${VIVALDI_PATH}" -O "$FILE" && \
   (dpkg -i "$FILE" || apt-get install -f -y) && \
   rm -f "$FILE" && \
   perl -pi -e "s%vivaldi-stable%vivaldi-stable --no-sandbox %" /usr/share/applications/vivaldi-stable.desktop

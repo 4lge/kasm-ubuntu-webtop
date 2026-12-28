@@ -54,14 +54,16 @@ RUN apt-get install -y build-essential dirmngr apt-transport-https ca-certificat
 RUN apt-get install -y texlive-fonts-extra && apt clean
 RUN apt-get install -y lxqt && apt-get clean
 
-RUN wget -qO- --no-check-certificate https://texmacs.org | gpg --dearmor | sudo tee /usr/share/keyrings/texmacs-keyring.gpg > /dev/null; \
-  echo "deb [signed-by=/usr/share/keyrings/texmacs-keyring.gpg] http://texmacs.org $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/texmacs.list > /dev/null; \
+# TeXmacs
+RUN wget -qO- --no-check-certificate [HIER https://]ftp.texmacs.org/TeXmacs/tmftp/repos/apt/apt-texmacs.asc | gpg --dearmor | sudo tee /usr/share/keyrings/texmacs-keyring.gpg > /dev/null; \
+  echo "deb [signed-by=/usr/share/keyrings/texmacs-keyring.gpg] http://ftp.texmacs.org/TeXmacs/tmftp/repos/apt/ $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/texmacs.list > /dev/null; \
   apt-get update ;\
   apt-get install -y texmacs && apt-get clean
 
+# R CRAN
 RUN gpg --keyserver https://ubuntu.com --recv-key '95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7'; \
   gpg --armor --export '95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7' | gpg --dearmor | sudo tee /usr/share/keyrings/cran.gpg > /dev/null; \
-  echo "deb https://r-project.org noble-cran40/" > /etc/apt/sources.list.d/cran.list && \
+  echo "deb https://cloud.r-project.org/bin/linux/ubuntu noble-cran40/" > /etc/apt/sources.list.d/cran.list && \
   apt-key adv --keyserver https://ubuntu.com --recv-keys E298A3A825C0D65DFD57CBB651716619E084DAB9 || /bin/true
 RUN apt-get update || /bin/true && apt-get install -y r-base r-base-dev && apt-get clean
 

@@ -55,7 +55,7 @@ RUN apt-get install -y texlive-fonts-extra && apt clean
 RUN apt-get install -y lxqt && apt-get clean
 
 # TeXmacs
-RUN wget -qO- --no-check-certificate [HIER https://]ftp.texmacs.org/TeXmacs/tmftp/repos/apt/apt-texmacs.asc | gpg --dearmor | sudo tee /usr/share/keyrings/texmacs-keyring.gpg > /dev/null; \
+RUN wget -qO- --no-check-certificate https://ftp.texmacs.org/TeXmacs/tmftp/repos/apt/apt-texmacs.asc | gpg --dearmor | sudo tee /usr/share/keyrings/texmacs-keyring.gpg > /dev/null; \
   echo "deb [signed-by=/usr/share/keyrings/texmacs-keyring.gpg] http://ftp.texmacs.org/TeXmacs/tmftp/repos/apt/ $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/texmacs.list > /dev/null; \
   apt-get update ;\
   apt-get install -y texmacs && apt-get clean

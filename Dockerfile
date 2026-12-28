@@ -115,7 +115,7 @@ RUN wget "https://${BETTERBIRD_HOST}/${BETTERBIRD_PATH}" -O download.txt; \
 
 # KiCad
 RUN FILE=${KICAD_PATH##*/} && \
-  wget "https://${KICAD_SUB}.${KICAD_HOST}/${KICAD_PATH}" -O "$FILE" && \
+  wget "https://${KICAD_HOST}/${KICAD_SUB}/${KICAD_PATH}" -O "$FILE" && \
   chmod 755 "./$FILE" && \
   "./$FILE" --appimage-extract && \
   rm -f "./$FILE" && \

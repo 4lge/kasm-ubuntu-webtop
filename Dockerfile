@@ -7,8 +7,38 @@ ENV INST_SCRIPTS $STARTUPDIR/install
 ENV XDG_DATA_DIRS /usr/local/share:/usr/share:/var/lib/flatpak/exports/share
 WORKDIR $HOME
 
-######### Customize Container Here ###########
+######### Download-Konfiguration (Hosts & Pfade) ###########
+ARG RSTUDIO_HOST="download1.rstudio.org"
+ARG RSTUDIO_PATH="electron/jammy/amd64/rstudio-2026.12.1-304-amd64.deb"
 
+ARG QUARTO_HOST="github.com"
+ARG QUARTO_PATH="quarto-dev/quarto-cli/releases/download/v1.11.10/quarto-1.11.10-linux-amd64.deb"
+
+ARG VIVALDI_HOST="https://vivaldi.com"
+ARG VIVALDI_PATH="stable/vivaldi-stable_8.3.4191.64-1_amd64.deb"
+
+ARG SEAFILE_HOST="www.algepop.net"
+ARG SEAFILE_PATH="users/alge/seafile-9.0.14-ubuntu24.04"
+ARG SEAFILE_VER="9.0.14-1"
+
+ARG BETTERBIRD_HOST="www.betterbird.eu"
+ARG BETTERBIRD_PATH="downloads/getloc.php?os=linux&lang=en-US&version=release"
+ARG BETTERBIRD_DESKTOP_HOST="www.algepop.net"
+ARG BETTERBIRD_DESKTOP_PATH="users/alge"
+
+ARG KICAD_HOST="downloads.kicad.org"
+ARG KICAD_PATH="kicad/linux/explore/stable/kicad-10.0.9-x86_64.AppImage"
+
+ARG CURA_HOST="github.com"
+ARG CURA_PATH="Ultimaker/Cura/releases/download/5.14.1/UltiMaker-Cura-5.14.1-linux-X64.AppImage"
+
+ARG FREECAD_HOST="github.com"
+ARG FREECAD_PATH="FreeCAD/FreeCAD/releases/download/26.3/FreeCAD_26.3-Linux-x86_64.AppImage"
+
+ARG HELIUM_HOST="github.com"
+ARG HELIUM_PATH="imputnet/helium-linux/releases/download/0.23.4.1/helium-bin_0.23.4.1-1_amd64.deb"
+
+######### Customize Container Here ###########
 
 RUN touch $HOME/Desktop/hello.txt
 RUN echo "y" | /usr/bin/unminimize || /bin true; perl -pi -e "s/Types: deb/Types: deb deb-src/" /etc/apt/sources.list.d/ubuntu.sources 
@@ -23,76 +53,106 @@ RUN apt-get install -y build-essential dirmngr apt-transport-https ca-certificat
   ssvnc libuv1-dev xournalpp golang-go neovim openscad-mcad meshlab geomview && apt clean
 RUN apt-get install -y texlive-fonts-extra && apt clean
 RUN apt-get install -y lxqt && apt-get clean
-RUN wget -qO- --no-check-certificate https://ftp.texmacs.org/TeXmacs/tmftp/repos/apt/apt-texmacs.asc | gpg --dearmor | sudo tee /usr/share/keyrings/texmacs-keyring.gpg > /dev/null; \
-  echo "deb [signed-by=/usr/share/keyrings/texmacs-keyring.gpg] http://ftp.texmacs.org/TeXmacs/tmftp/repos/apt/ $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/texmacs.list > /dev/null; \
+
+RUN wget -qO- --no-check-certificate https://texmacs.org | gpg --dearmor | sudo tee /usr/share/keyrings/texmacs-keyring.gpg > /dev/null; \
+  echo "deb [signed-by=/usr/share/keyrings/texmacs-keyring.gpg] http://texmacs.org $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/texmacs.list > /dev/null; \
   apt-get update ;\
   apt-get install -y texmacs && apt-get clean
-RUN gpg --keyserver keyserver.ubuntu.com --recv-key '95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7'; \
+
+RUN gpg --keyserver https://ubuntu.com --recv-key '95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7'; \
   gpg --armor --export '95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7' | gpg --dearmor | sudo tee /usr/share/keyrings/cran.gpg > /dev/null; \
-  echo "deb https://cloud.r-project.org/bin/linux/ubuntu noble-cran40/" > /etc/apt/sources.list.d/cran.list && \
-  apt-key adv --keyserver keyserver.ubuntu.com --recv-keys E298A3A825C0D65DFD57CBB651716619E084DAB9 || /bin/true
+  echo "deb https://r-project.org noble-cran40/" > /etc/apt/sources.list.d/cran.list && \
+  apt-key adv --keyserver https://ubuntu.com --recv-keys E298A3A825C0D65DFD57CBB651716619E084DAB9 || /bin/true
 RUN apt-get update || /bin/true && apt-get install -y r-base r-base-dev && apt-get clean
-RUN wget https://download1.rstudio.org/electron/jammy/amd64/rstudio-2026.06.0-242-amd64.deb && \
-  dpkg -i rstudio-2026.06.0-242-amd64.deb || apt-get install -f -y
-RUN perl -pi -e "s%/usr/lib/rstudio/rstudio%/usr/lib/rstudio/rstudio --no-sandbox %" /usr/share/applications/rstudio.desktop
+
+# RStudio
+RUN FILE=${RSTUDIO_PATH##*/} && \
+  wget "https://${RSTUDIO_HOST}/${RSTUDIO_PATH}" -O "$FILE" && \
+  (dpkg -i "$FILE" || apt-get install -f -y) && \
+  rm -f "$FILE" && \
+  perl -pi -e "s%/usr/lib/rstudio/rstudio%/usr/lib/rstudio/rstudio --no-sandbox %" /usr/share/applications/rstudio.desktop
 RUN R CMD javareconf || /bin/true
-RUN wget https://github.com/quarto-dev/quarto-cli/releases/download/v1.10.5/quarto-1.10.5-linux-amd64.deb && \
-  dpkg -i quarto-1.10.5-linux-amd64.deb || apt-get install -f -y
-RUN wget https://downloads.vivaldi.com/stable/vivaldi-stable_8.0.4033.54-1_amd64.deb && \
-  dpkg -i vivaldi-stable_8.0.4033.54-1_amd64.deb || apt-get install -f -y
-RUN perl -pi -e "s%vivaldi-stable%vivaldi-stable --no-sandbox %" /usr/share/applications/vivaldi-stable.desktop
-RUN for i in libseafile0t64_9.0.14-1_amd64.deb seafile-cli_9.0.14-1_all.deb python3-seafile_9.0.14-1_all.deb \
-         seafile-daemon_9.0.14-1_amd64.deb  seafile-gui_9.0.14_amd64.deb; do \
-  wget https://www.algepop.net/users/alge/seafile-9.0.14-ubuntu24.04/$i; \
+
+# Quarto
+RUN FILE=${QUARTO_PATH##*/} && \
+  wget "https://${QUARTO_HOST}/${QUARTO_PATH}" -O "$FILE" && \
+  (dpkg -i "$FILE" || apt-get install -f -y) && \
+  rm -f "$FILE"
+
+# Vivaldi
+RUN FILE=${VIVALDI_PATH##*/} && \
+  wget "https://${VIVALDI_HOST}/${VIVALDI_PATH}" -O "$FILE" && \
+  (dpkg -i "$FILE" || apt-get install -f -y) && \
+  rm -f "$FILE" && \
+  perl -pi -e "s%vivaldi-stable%vivaldi-stable --no-sandbox %" /usr/share/applications/vivaldi-stable.desktop
+
+# Seafile
+RUN for i in libseafile0t64_${SEAFILE_VER}_amd64.deb seafile-cli_${SEAFILE_VER}_all.deb python3-seafile_${SEAFILE_VER}_all.deb \
+         seafile-daemon_${SEAFILE_VER}_amd64.deb seafile-gui_${SEAFILE_VER}_amd64.deb; do \
+  wget "https://${SEAFILE_HOST}/${SEAFILE_PATH}/$i"; \
 done; \
 dpkg -i *seafile*.deb || /bin/true; \
 apt-get install -f -y; \
 rm -f *.deb 
+
+# OBS Studio
 RUN add-apt-repository ppa:obsproject/obs-studio && apt-get update || /bin/true 
 RUN apt install -y obs-studio && apt-get clean
-RUN wget "https://www.betterbird.eu/downloads/getloc.php?os=linux&lang=en-US&version=release" -O download.txt; \
+
+# Betterbird
+RUN wget "https://${BETTERBIRD_HOST}/${BETTERBIRD_PATH}" -O download.txt; \
   DL=$(cat download.txt); \
   DLFILE=${DL##*/}; \
-  wget $DL; \
-  tar xJvfp $DLFILE; \
+  wget "$DL"; \
+  tar xJvfp "$DLFILE"; \
+  rm -f "$DLFILE" download.txt; \
   mv betterbird /opt; ln -sf /opt/betterbird/betterbird /usr/bin/betterbird; \
-  wget https://www.algepop.net/users/alge/Betterbird\ Mail.desktop; \
-  mv Betterbird\ Mail.desktop /usr/share/applications/
-RUN wget "https://sourceforge.net/projects/kicad-appimage/files/v8/KiCad-8.0.9.glibc2.29-x86_64.AppImage/download" \
-  -O KiCad-8.0.9.glibc2.29-x86_64.AppImage; \
-  chmod 755 ./KiCad-8.0.9.glibc2.29-x86_64.AppImage ; \
-  ./KiCad-8.0.9.glibc2.29-x86_64.AppImage --appimage-extract; \
-  rm -f ./KiCad-8.0.9.glibc2.29-x86_64.AppImage; \
-  mv squashfs-root /opt/kicad-appimage; \
-  ln -sf /opt/kicad-appimage/AppRun /usr/bin/kicad;\
-  ln -sf /opt/kicad-appimage/org.kicad.kicad.desktop /usr/share/applications; \
-  perl -pi -e "s/AppRun - --single-instance /\/usr\/bin\/kicad/g" /usr/share/applications/org.kicad.kicad.desktop;\
+  wget "https://${BETTERBIRD_DESKTOP_HOST}/${BETTERBIRD_DESKTOP_PATH}/Betterbird%20Mail.desktop" -O "/usr/share/applications/Betterbird Mail.desktop"
+
+# KiCad
+RUN FILE=${KICAD_PATH##*/} && \
+  wget "https://${KICAD_HOST}/${KICAD_PATH}" -O "$FILE" && \
+  chmod 755 "./$FILE" && \
+  "./$FILE" --appimage-extract && \
+  rm -f "./$FILE" && \
+  mv squashfs-root /opt/kicad-appimage && \
+  ln -sf /opt/kicad-appimage/AppRun /usr/bin/kicad && \
+  ln -sf /opt/kicad-appimage/org.kicad.kicad.desktop /usr/share/applications && \
+  perl -pi -e "s/AppRun - --single-instance /\/usr\/bin\/kicad/g" /usr/share/applications/org.kicad.kicad.desktop && \
   ln -sf /opt/kicad-appimage/kicad.png /usr/share/icons/hicolor/128x128/
-RUN wget "https://github.com/Ultimaker/Cura/releases/download/5.12.0/UltiMaker-Cura-5.12.0-linux-X64.AppImage"; \
-  chmod 755 UltiMaker-Cura-5.12.0-linux-X64.AppImage; \
-  ./UltiMaker-Cura-5.12.0-linux-X64.AppImage --appimage-extract; \
-  mv squashfs-root /opt/ultimaker-cura-appimage; \
-  ln -sf /opt/ultimaker-cura-appimage/AppRun /usr/bin/cura;\
-  ln -sf /opt/ultimaker-cura-appimage/com.ultimaker.cura.desktop /usr/share/applications/;\
-  perl -pi -e "s/UltiMaker-Cura/\/usr\/bin\/cura/g" /usr/share/applications/org.ultimaker.cura.desktop;\
+
+# UltiMaker Cura
+RUN FILE=${CURA_PATH##*/} && \
+  wget "https://${CURA_HOST}/${CURA_PATH}" -O "$FILE" && \
+  chmod 755 "./$FILE" && \
+  "./$FILE" --appimage-extract && \
+  rm -f "./$FILE" && \
+  mv squashfs-root /opt/ultimaker-cura-appimage && \
+  ln -sf /opt/ultimaker-cura-appimage/AppRun /usr/bin/cura && \
+  ln -sf /opt/ultimaker-cura-appimage/com.ultimaker.cura.desktop /usr/share/applications/ && \
+  perl -pi -e "s/UltiMaker-Cura/\/usr\/bin\/cura/g" /usr/share/applications/com.ultimaker.cura.desktop && \
   ln -sf /opt/ultimaker-cura-appimage/cura-icon.png /usr/share/icons/hicolor/128x128/
-RUN wget "https://github.com/FreeCAD/FreeCAD/releases/download/1.1.1/FreeCAD_1.1.1-Linux-x86_64-py311.AppImage"; \
-  chmod 755 FreeCAD_1.1.1-Linux-x86_64-py311.AppImage; \
-  ./FreeCAD_1.1.1-Linux-x86_64-py311.AppImage --appimage-extract; \
-  mv squashfs-root /opt/freecad-appimage; \
-  ln -sf /opt/freecad-appimage/AppRun /usr/bin/freecad;\
-  ln -sf /opt/freecad-appimage/org.freecad.FreeCAD.desktop /usr/share/applications/; \
-  perl -pi -e "s/AppRun - --single-instance /\/usr\/bin\/freecad/g" /usr/share/applications/org.freecad.FreeCAD.desktop;\
+
+# FreeCAD
+RUN FILE=${FREECAD_PATH##*/} && \
+  wget "https://${FREECAD_HOST}/${FREECAD_PATH}" -O "$FILE" && \
+  chmod 755 "./$FILE" && \
+  "./$FILE" --appimage-extract && \
+  rm -f "./$FILE" && \
+  mv squashfs-root /opt/freecad-appimage && \
+  ln -sf /opt/freecad-appimage/AppRun /usr/bin/freecad && \
+  ln -sf /opt/freecad-appimage/org.freecad.FreeCAD.desktop /usr/share/applications/ && \
+  perl -pi -e "s/AppRun - --single-instance /\/usr\/bin\/freecad/g" /usr/share/applications/org.freecad.FreeCAD.desktop && \
   ln -sf /opt/freecad-appimage/org.freecad.FreeCAD.svg /usr/share/icons/hicolor/128x128/
-RUN wget "https://github.com/imputnet/helium-linux/releases/download/0.21.2.1/helium-bin_0.21.2.1-1_amd64.deb"; \
-  dpkg -i helium-bin_0.21.2.1-1_amd64.deb; \
-  rm -f helium-bin_0.21.2.1-1_amd64.deb; \
+
+# Helium Browser
+RUN FILE=${HELIUM_PATH##*/} && \
+  wget "https://${HELIUM_HOST}/${HELIUM_PATH}" -O "$FILE" && \
+  (dpkg -i "$FILE" || apt-get install -f -y) && \
+  rm -f "$FILE" && \
   perl -pi -e "s%helium%helium --no-sandbox %" /usr/share/applications/helium.desktop 
 
-
-  
-
-# RUN flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo && flatpak update -y
+# RUN flatpak remote-add --if-not-exists flathub https://flathub.org && flatpak update -y
 # RUN flatpak install -y app/com.github.IsmaelMartinez.teams_for_linux
 
 ######### End Customizations ###########

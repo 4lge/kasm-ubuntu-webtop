@@ -27,7 +27,8 @@ ARG BETTERBIRD_PATH="downloads/getloc.php?os=linux&lang=en-US&version=release"
 ARG BETTERBIRD_DESKTOP_HOST="www.algepop.net"
 ARG BETTERBIRD_DESKTOP_PATH="users/alge"
 
-ARG KICAD_HOST="downloads.kicad.org"
+ARG KICAD_SUB="downloads"
+ARG KICAD_HOST="kicad.org"
 ARG KICAD_PATH="kicad/linux/explore/stable/kicad-10.0.9-x86_64.AppImage"
 
 ARG CURA_HOST="github.com"
@@ -114,7 +115,7 @@ RUN wget "https://${BETTERBIRD_HOST}/${BETTERBIRD_PATH}" -O download.txt; \
 
 # KiCad
 RUN FILE=${KICAD_PATH##*/} && \
-  wget "https://${KICAD_HOST}/${KICAD_PATH}" -O "$FILE" && \
+  wget "https://${KICAD_SUB}.${KICAD_HOST}/${KICAD_PATH}" -O "$FILE" && \
   chmod 755 "./$FILE" && \
   "./$FILE" --appimage-extract && \
   rm -f "./$FILE" && \

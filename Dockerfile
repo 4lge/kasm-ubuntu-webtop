@@ -29,7 +29,7 @@ ARG BETTERBIRD_DESKTOP_PATH="users/alge"
 
 ARG KICAD_SUB="downloads"
 ARG KICAD_HOST="kicad.org"
-ARG KICAD_PATH="kicad/linux/explore/stable/kicad-10.0.9-x86_64.AppImage"
+ARG KICAD_PATH="kicad/linux/explore/stable/download/kicad-10.0.9-x86_64.AppImage.tar"
 
 ARG CURA_HOST="github.com"
 ARG CURA_PATH="Ultimaker/Cura/releases/download/5.14.1/UltiMaker-Cura-5.14.1-linux-X64.AppImage"
@@ -114,16 +114,20 @@ RUN wget "https://${BETTERBIRD_HOST}/${BETTERBIRD_PATH}" -O download.txt; \
   wget "https://${BETTERBIRD_DESKTOP_HOST}/${BETTERBIRD_DESKTOP_PATH}/Betterbird%20Mail.desktop" -O "/usr/share/applications/Betterbird Mail.desktop"
 
 # KiCad
-RUN FILE=${KICAD_PATH##*/} && \
-  wget "https://${KICAD_HOST}/${KICAD_SUB}/${KICAD_PATH}" -O "$FILE" && \
-  chmod 755 "./$FILE" && \
-  "./$FILE" --appimage-extract && \
-  rm -f "./$FILE" && \
+RUN TARFILE=${KICAD_PATH##*/} && \
+  APPIMAGE=${TARFILE%.tar} && \
+  wget "https://${KICAD_SUB}.${KICAD_HOST}/${KICAD_PATH}" -O "$TARFILE" && \
+  tar -xf "$TARFILE" && \
+  rm -f "$TARFILE" && \
+  chmod 755 "./$APPIMAGE" && \
+  "./$APPIMAGE" --appimage-extract && \
+  rm -f "./$APPIMAGE" && \
   mv squashfs-root /opt/kicad-appimage && \
   ln -sf /opt/kicad-appimage/AppRun /usr/bin/kicad && \
-  ln -sf /opt/kicad-appimage/org.kicad.kicad.desktop /usr/share/applications && \
+  ln -sf /opt/kicad-appimage/org.kicad.kicad.desktop /usr/share/applications/ && \
   perl -pi -e "s/AppRun - --single-instance /\/usr\/bin\/kicad/g" /usr/share/applications/org.kicad.kicad.desktop && \
   ln -sf /opt/kicad-appimage/kicad.png /usr/share/icons/hicolor/128x128/
+
 
 # UltiMaker Cura
 RUN FILE=${CURA_PATH##*/} && \

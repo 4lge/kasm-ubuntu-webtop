@@ -1,0 +1,38 @@
+name: Update Dockerfile Download Paths
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check-updates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Dockerfile Updater
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/update_dockerfile.py
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore(deps): update software download paths in Dockerfile"
+          title: "chore(deps): Update Dockerfile software versions"
+          body: |
+            Automatischer Update-Check für die `ARG *_PATH`-Variablen im `Dockerfile`.
+          branch: auto-update-dockerfile
+          delete-branch: true

@@ -63,11 +63,13 @@ RUN wget -qO- --no-check-certificate https://ftp.texmacs.org/TeXmacs/tmftp/repos
   apt-get install -y texmacs && apt-get clean
 
 # R CRAN
-RUN KS="https://ubuntu.com" && \
-  gpg --keyserver "$KS" --recv-key '95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7' && \
+RUN KS_SUB="keyserver" && \
+  CRAN_SUB="cloud" && \
+  CRAN_PATH="bin/linux/ubuntu" && \
+  gpg --keyserver "${KS_SUB}.ubuntu.com" --recv-key '95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7' && \
   gpg --armor --export '95C0FAF38DB3CCAD0C080A7BDC78B2DDEABC47B7' | gpg --dearmor | tee /usr/share/keyrings/cran.gpg > /dev/null && \
-  echo "deb [signed-by=/usr/share/keyrings/cran.gpg] https://r-project.org noble-cran40/" > /etc/apt/sources.list.d/cran.list
-RUN apt-get update || /bin/true && apt-get install -y r-base r-base-dev && apt-get clean
+  echo "deb [signed-by=/usr/share/keyrings/cran.gpg] https://${CRAN_SUB}.r-project.org/${CRAN_PATH} noble-cran40/" > /etc/apt/sources.list.d/cran.list
+RUN apt-get update && apt-get install -y r-base r-base-dev && apt-get clean
 
 # RStudio
 RUN FILE=${RSTUDIO_PATH##*/} && \

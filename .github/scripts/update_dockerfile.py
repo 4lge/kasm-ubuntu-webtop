@@ -30,7 +30,7 @@ def get_updates():
 
     # 1. GitHub Releases
     gh_targets = {
-        "CURA_PATH": ("Ultimaker/Cura", r"UltiMaker-Cura-[\d]+.]+-linux-X64\.AppImage$"),
+        "CURA_PATH": ("Ultimaker/Cura", r"UltiMaker-Cura-[\d.]+-linux-X64\.AppImage$"),
         "FREECAD_PATH": ("FreeCAD/FreeCAD", r"FreeCAD_[\d.]+-Linux-x86_64.*\.AppImage$"),
         "QUARTO_PATH": ("quarto-dev/quarto-cli", r"quarto-[\d.]+-linux-amd64\.deb$"),
         "HELIUM_PATH": ("imputnet/helium-linux", r"helium-bin_[\d.]+-\d+_amd64\.deb$"),

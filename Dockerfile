@@ -16,7 +16,7 @@ ARG QUARTO_PATH="quarto-dev/quarto-cli/releases/download/v1.11.10/quarto-1.11.10
 
 ARG VIVALDI_SUB="downloads"
 ARG VIVALDI_HOST="vivaldi.com"
-ARG VIVALDI_PATH="stable/vivaldi-stable_7.3.4191.64-1_amd64.deb"
+ARG VIVALDI_PATH="stable/vivaldi-stable_8.3.4191.64-1_amd64.deb"
 
 ARG SEAFILE_HOST="www.algepop.net"
 ARG SEAFILE_PATH="users/alge/seafile-9.0.14-ubuntu24.04"

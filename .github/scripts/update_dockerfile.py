@@ -64,7 +64,7 @@ def get_updates():
     # 4. KiCad (Offizielle Linux-Download-Seite)
     try:
         html = fetch("https://www.kicad.org/download/linux/")
-        m = re.search(r"downloads.kicad.org/(kicad/linux/explore/stable/kicad-[\d.]+-x86_64\.AppImage)", html)
+        m = re.search(r"downloads\.kicad\.org/(kicad/linux/explore/stable/download/kicad-[\d.]+-x86_64\.AppImage\.tar)", html)
         if m:
             updates["KICAD_PATH"] = m.group(1)
     except Exception as e:
